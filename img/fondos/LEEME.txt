@@ -1,0 +1,3 @@
+Fondos de cada estación (.jpg o .png).
+Proyector: 1920x1080 horizontal. Celular: 1080x1920 vertical.
+Ruta en contenido.js, ej.: fondo: "img/fondos/e02.jpg"

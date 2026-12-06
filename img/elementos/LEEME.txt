@@ -1,0 +1,3 @@
+Tus elementos gráficos en PNG con fondo transparente.
+Ruta en contenido.js → elementos: [{ src: "img/elementos/x.png", clase: "mi-clase" }]
+Y los acomodas en css/mi-diseno.css con .mi-clase { ... }

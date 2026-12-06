@@ -1,0 +1,2 @@
+Tus tipografías (.woff2, .woff, .otf o .ttf).
+Declara cada una en css/mi-diseno.css, sección 1.

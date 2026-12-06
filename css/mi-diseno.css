@@ -1,0 +1,243 @@
+/* =====================================================================
+   MI DISEÑO  ·  este archivo es tuyo
+   ---------------------------------------------------------------------
+   Todo lo que escribas aquí le gana al diseño base (estilos.css), así que
+   puedes cambiar colores, tipografías, tamaños, fondos y acomodar tus
+   elementos gráficos sin miedo a romper la lógica.
+
+   Índice:
+   1. Tus tipografías
+   2. Tus colores y variables
+   3. Mapa de clases (qué es cada cosa)
+   4. Portada
+   5. Estaciones una por una
+   6. Solo celular / solo proyector
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. TUS TIPOGRAFÍAS
+   Pon los archivos (.woff2, .woff, .otf o .ttf) en la carpeta /fonts
+   y declara cada uno así. Luego usa el nombre en las variables de abajo.
+   Revisa que la licencia de la fuente permita usarla en web.
+   --------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Variable.woff") format("woff");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libre Caslon Condensed";
+  src: url("../fonts/LibreCaslonCondensed-Variable.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libre Caslon Condensed";
+  src: url("../fonts/LibreCaslonCondensed-Italic-Variable.woff") format("woff");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. TUS COLORES Y VARIABLES
+   Cambia un valor aquí y cambia en toda la página.
+   --------------------------------------------------------------------- */
+:root {
+  /* Paleta */
+  --ciruela:  #4A1450;
+  --magenta:  #A8259C;
+  --teal:     #4FA3AE;
+  --violeta:  #6B2FB0;
+  --lima:     #C9D23A;   /* regla: solo para lo que se toca */
+
+  /* Versiones para leer sobre fondo oscuro */
+  --fondo:       #16051B;
+  --magenta-luz: #E46AD8;
+  --teal-luz:    #7FD0DA;
+  --texto:       #F4EAF7;
+  --texto-suave: #C7B3CF;
+
+  /* Tipografías: cambia "Anton" por "MiTitulo", etc. */
+  --f-titulo: "Inter", system-ui, sans-serif;
+  --f-texto:  "Inter", system-ui, sans-serif;
+  --f-dato:   "Libre Caslon Condensed", Georgia, serif;
+
+  /* Oscurecido encima de tus fondos (0 = nada, .8 = muy oscuro) */
+  --velo: rgba(22, 5, 27, .55);
+
+  /* Cajas de vidrio (donde viven los interactivos) */
+  --vidrio-bg: linear-gradient(160deg, rgba(107, 47, 176, .22), rgba(74, 20, 80, .28));
+  --vidrio-borde: rgba(244, 234, 247, .10);
+  --radio: 18px;
+}
+
+/* ¿Quieres quitar el brillo morado de fondo que puse yo? Descomenta: */
+/* .fondo { display: none; } */
+
+/* ¿Quieres quitar la textura de grano? Descomenta: */
+/* .fondo::after { display: none; } */
+
+
+/* ---------------------------------------------------------------------
+   3. MAPA DE CLASES  (para que sepas a qué ponerle estilo)
+
+   .barra .................. barra de arriba
+     .marca-titulo / .marca-sub / .indicador (el 02/07)
+   .estacion ............... cada pantalla. También lleva .est-ID
+                             (ej. .est-e02, .est-portada, .est-entrada)
+     .est-etiqueta ......... "Estación 02 · Expone: …"
+     .est-titulo ........... título grande
+     .est-intro ............ texto debajo del título
+     .resaltado ............ palabras que escribiste entre *asteriscos*
+     .dato / .dato-cifra / .dato-texto ... el dato grande
+     .seccion h3 ........... subtítulos (rosas)
+     .lista / .tarjeta / .linea ... viñetas, tarjetas y línea del tiempo
+   .vidrio ................. caja de cada interactivo
+     .vidrio-t ............. título de la caja
+   .elemento ............... tus PNG (+ la clase que les pongas)
+   .btn .................... botones lima
+   .nav / .punto ........... navegación de abajo
+   .portada-titulo / .portada-sub / .portada-sup / .portada-integrantes
+   --------------------------------------------------------------------- */
+
+
+/* ---------------------------------------------------------------------
+   4. PORTADA
+   Ejemplos (descomenta y ajusta). Los % son respecto a la pantalla.
+   --------------------------------------------------------------------- */
+
+
+/* ---------------------------------------------------------------------
+   5. ESTACIONES UNA POR UNA
+   Usa .est-ID para cambiar solo esa estación.
+   --------------------------------------------------------------------- */
+
+/* Ejemplo: en la estación 02, título en teal y un PNG decorativo
+.est-e02 .est-titulo { color: var(--teal-luz); }
+.est-e02 .mito-flotante { width: 180px; left: -40px; bottom: 10%; transform: rotate(-12deg); }
+*/
+
+/* Ejemplo: en la estación 06, cajas de vidrio más claras
+.est-e06 .vidrio { background: rgba(244, 234, 247, .08); }
+*/
+
+/* e03 tiene fondo teal: la cifra en teal claro se perdía, va en color texto */
+.est-e03 .dato-cifra { color: var(--texto); }
+
+
+/* ---------------------------------------------------------------------
+   6. SOLO CELULAR / SOLO PROYECTOR
+   --------------------------------------------------------------------- */
+
+/* Solo en celular (pantallas angostas) */
+@media (max-width: 700px) {
+}
+
+/* Solo en proyector / compu */
+@media (min-width: 960px) {
+  /* .est-titulo { font-size: 80px; } */
+}
+
+/* ===== Estación 04 · fondo lima tal cual ===== */
+body[data-estacion="e04"] { --velo: rgba(22, 5, 27, .35); }
+
+.est-e04 .est-texto {
+  --texto: #F4EAF7;
+  --texto-suave: #F4EAF7;
+  --teal-luz: #7FD0DA;
+  --magenta-luz: #7FD0DA;
+  color: #F4EAF7;
+}
+.est-e04 .est-titulo { color: #F4EAF7; }
+.est-e04 .est-intro { color: #F4EAF7; font-weight: 600; }
+.est-e04 .seccion h3 { color: #7FD0DA; }
+.est-e04 .lista b { color: #F4EAF7; }
+.est-e04 .lista li::before { background: #7FD0DA; box-shadow: none; }
+.est-e04 .dato { border-color: rgba(244, 234, 247, .35); }
+.est-e04 .dato-cifra { color: #7FD0DA; }
+
+.est-e04 .tarjeta {
+  background: #A8259C; border-color: transparent; color: #FFFFFF; backdrop-filter: none;
+}
+.est-e04 .tarjeta-d { color: #FBE3F8; }
+.est-e04 .tarjeta[aria-expanded="true"] { border-color: #6B2FB0; }
+
+.est-e04 .vidrio {
+  background: #6B2FB0; border-color: transparent;
+  box-shadow: 0 30px 60px -30px rgba(74, 20, 80, .6);
+}
+.est-e04 .vidrio .mol { background: rgba(74, 20, 80, .55); border-color: transparent; color: #FFFFFF; }
+.est-e04 .vidrio .mol.sale { border: 1.5px solid #7FD0DA; color: #FFFFFF; }
+.est-e04 .vidrio .lugar { color: #E6DAFF; }
+.est-e04 .vidrio .flecha, .est-e04 .vidrio .remate { color: #FFC3F6; }
+
+/* Que el título de la portada se ajuste también a lo alto de la pantalla */
+.portada-titulo { font-size: min(13vw, 16vh, 168px); }
+
+/* ===== Portada ===== */
+.celula-portada {
+  width: min(52vw, 780px);
+  right: -12%;
+  top: 50%;
+  transform: translateY(-50%) rotate(-8deg);
+  filter: drop-shadow(0 30px 60px rgba(22, 5, 27, .6));
+}
+.est-portada .portada-titulo .resaltado { color: var(--lima); }
+@media (max-width: 1000px) {
+  /* En cel y pantallas angostas la célula va después del botón: nunca choca con el texto */
+  .portada.est-portada { justify-content: flex-start; padding-top: 3vh; gap: 20px; }
+  .est-portada .capa-elementos { position: static; order: 3; height: auto; }
+  .celula-portada {
+    position: relative; display: block;
+    width: min(115vw, 760px); max-width: none; margin-left: 2vw;
+    right: auto; top: auto; bottom: auto;
+    transform: rotate(-8deg);
+  }
+}
+
+/* Más aire entre líneas para que los acentos (Í, Ó, É) no choquen con la línea de arriba */
+.portada-titulo { line-height: 1.12; }
+.est-titulo { line-height: 1.1; }
+
+/* ===== Sistema tipográfico: Inter + Libre Caslon Condensed ===== */
+/* Exhibición (portada): Inter Extra Bold */
+.portada-titulo {
+  font-weight: 800; text-transform: uppercase; letter-spacing: -0.03em;
+  line-height: 1.04; font-size: min(10vw, 13vh, 130px);
+}
+/* Títulos: Inter Bold, sin mayúsculas */
+.est-titulo {
+  font-weight: 700; text-transform: none; letter-spacing: -0.02em;
+  line-height: 1.1; font-size: clamp(30px, 4.6vw, 50px);
+}
+.vidrio-t, .hoja h3, .remate { font-weight: 700; letter-spacing: -0.01em; }
+/* Elementos grandes que antes eran Anton: Inter Extra Bold */
+.timer, .ganador-t, .elem b, .base, .tecla, .modelo, .divi-et, .flecha { font-weight: 800; }
+/* Subtítulos: Inter Medium */
+.est-intro, .portada-sub { font-weight: 500; }
+.seccion h3 { font-weight: 500; font-size: 16px; }
+/* Acento: palabras entre *asteriscos* */
+.est-titulo .resaltado, .portada-titulo .resaltado {
+  font-family: var(--f-dato); font-style: italic; font-weight: 700;
+  text-transform: none; letter-spacing: 0; font-size: 1.15em;
+}
+/* Datos y etiquetas: Caslon itálica regular */
+.dato-cifra {
+  font-family: var(--f-dato); font-style: italic; font-weight: 400;
+  font-size: clamp(40px, 6vw, 58px);
+}
+.est-etiqueta, .portada-sup, .linea-a, .lugar, .quiz-cuenta, .horas,
+.sellada, .qr-url, .punto, .campo span, .indicador {
+  font-family: var(--f-dato); font-style: italic; font-weight: 400;
+}
+.est-etiqueta, .portada-sup, .linea-a, .lugar, .quiz-cuenta { font-size: 17px; }
+
+.est-e06 .dato { grid-template-columns: 1fr; }
+.est-e06 .dato-texto { max-width: 48ch; }

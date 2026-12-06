@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biología celular y bioquímica</title>
+
+  <!-- Tipografías (Google Fonts) -->
+
+  <!-- Estilos: estilos.css es la base técnica; mi-diseno.css es TU archivo
+       (va después para que lo tuyo siempre gane) -->
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/mi-diseno.css">
+</head>
+<body>
+
+  <!-- Fondo con brillo y textura -->
+  <div class="fondo" aria-hidden="true"></div>
+  <!-- Fondo de cada estación (tus imágenes, se configuran en contenido.js) -->
+  <div class="fondo-est" id="fondoEst" aria-hidden="true"></div>
+
+  <!-- Barra superior -->
+  <header class="barra">
+    <div class="marca">
+      <span class="marca-titulo" id="marcaTitulo"></span>
+      <span class="marca-sub" id="marcaSub"></span>
+    </div>
+    <div class="barra-der">
+      <button class="chip-modo" id="btnNotas" hidden>Notas · N</button>
+      <div class="indicador" id="indicador"></div>
+    </div>
+  </header>
+
+  <!-- Aquí se dibuja cada estación (lo hace js/app.js) -->
+  <main id="app" class="app"></main>
+
+  <!-- Navegación inferior -->
+  <nav class="nav" aria-label="Estaciones">
+    <button class="nav-btn" id="btnAnterior" aria-label="Estación anterior">←</button>
+    <div class="nav-puntos" id="navPuntos"></div>
+    <button class="nav-btn" id="btnSiguiente" aria-label="Estación siguiente">→</button>
+  </nav>
+
+  <!-- Botón flotante del bingo (solo estudiantes) -->
+  <button class="bingo-flotante" id="bingoFlotante" hidden></button>
+
+  <!-- Panel del bingo, ventana de confirmación y notas del expositor -->
+  <div class="panel-bingo" id="panelBingo" hidden></div>
+  <div class="modal" id="modal" hidden></div>
+  <aside class="notas" id="notas" hidden></aside>
+
+  <script src="js/contenido.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

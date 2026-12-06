@@ -1,0 +1,1 @@
+Pon aquí tu código QR con el nombre exacto: qr.png

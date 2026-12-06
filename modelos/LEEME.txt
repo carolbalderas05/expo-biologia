@@ -1,0 +1,2 @@
+Pon aquí el modelo 3D de la célula en formato .glb (por ejemplo celula.glb)
+y escribe su ruta en js/contenido.js → modelo3d.archivo: "modelos/celula.glb"
