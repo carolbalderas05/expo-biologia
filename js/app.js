@@ -1071,7 +1071,8 @@
         const box = $("#podio");
         let desde = leer("expo_desde") || 0, lista = new Map();
         const pintarPodio = () => {
-          const todos = [...lista.values()].filter((r) => r.t >= desde);
+          // De cada dispositivo cuenta su primer intento después de "desde"
+          const todos = [...lista.values()].map((v) => v.filter((r) => r.t >= desde).sort((a, b) => a.t - b.t)[0]).filter(Boolean);
           const perfectos = todos.filter((r) => r.p === Q.length).sort((a, b) => a.t - b.t);
           const medallas = ["🥇", "🥈", "🥉"];
           box.innerHTML = `
@@ -1098,8 +1099,10 @@
           fuente.onmessage = (ev) => {
             try {
               const r = JSON.parse(JSON.parse(ev.data).message);
-              if (!r || !r.id || lista.has(r.id)) return; // cuenta solo el primer intento de cada dispositivo
-              lista.set(r.id, { n: String(r.n || "Sin nombre").slice(0, 40), p: +r.p, t: +r.t });
+              if (!r || !r.id || r.k || r.p === undefined) return; // solo resultados del reto
+              const previos = lista.get(r.id) || [];
+              previos.push({ n: String(r.n || "Sin nombre").slice(0, 40), p: +r.p, t: +r.t });
+              lista.set(r.id, previos);
               pintarPodio();
             } catch (err) {}
           };
@@ -1440,7 +1443,7 @@
     const desde = leer("expo_desde") || 0;
     const bingos = [...R_EXPO.bingo.values()].filter((x) => x.s >= desde)
       .sort((a, b) => (a.c || Infinity) - (b.c || Infinity) || a.s - b.s);
-    const retos = [...R_EXPO.reto.values()].filter((x) => x.t >= desde)
+    const retos = [...R_EXPO.reto.values()].map((v) => v.filter((x) => x.t >= desde).sort((a, b) => a.t - b.t)[0]).filter(Boolean)
       .sort((a, b) => b.p - a.p || a.t - b.t);
     const nTotal = ESTRETO ? ESTRETO.reto.preguntas.length : 5;
     const lista = pestanaRes === "bingo"
@@ -1492,8 +1495,10 @@
       if (m.k === "bingo" || m.k === "bingoFin") {
         const prev = R_EXPO.bingo.get(m.id) || {};
         R_EXPO.bingo.set(m.id, { ...prev, n: m.n || prev.n, palabras: m.palabras || prev.palabras, s: +m.s || prev.s, c: m.c ? +m.c : prev.c });
-      } else if (!m.k && m.p !== undefined && !R_EXPO.reto.has(m.id)) {
-        R_EXPO.reto.set(m.id, { n: m.n, p: +m.p, t: +m.t });
+      } else if (!m.k && m.p !== undefined) {
+        const previos = R_EXPO.reto.get(m.id) || [];
+        previos.push({ n: m.n, p: +m.p, t: +m.t });
+        R_EXPO.reto.set(m.id, previos);
       }
       pintarResultados();
     });
