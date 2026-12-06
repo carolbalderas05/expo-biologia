@@ -835,3 +835,20 @@ html { overflow-x: clip; }
 .fuentes-caja summary::after { content: "▾"; font-size: .9em; color: var(--lima); transition: transform .3s; }
 .fuentes-caja[open] summary::after { transform: rotate(180deg); }
 .fuentes-caja[open] .fuentes { margin-top: 14px; }
+
+/* ---------- Expositor: panel de resultados ---------- */
+#btnResultados { display: inline-flex !important; margin-right: 8px; }
+.hoja-res { width: min(calc(100% - 24px), 760px); max-height: 86dvh; display: flex; flex-direction: column; }
+.res-lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: grid; gap: 8px; align-content: start; flex: 1; min-height: 120px; }
+.res-fila { padding: 12px 14px; border-radius: 16px; background: rgba(22, 5, 27, .45); border: 1px solid rgba(244, 234, 247, .12); }
+.res-fila.completo { border-color: var(--lima); background: rgba(201, 210, 58, .12); }
+.res-cab { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.res-cab b { font-size: 17px; }
+.res-cab span { font-family: var(--f-dato); font-style: italic; color: var(--teal-luz); font-size: 15px; }
+.res-cab em { color: var(--lima); font-style: italic; }
+.res-palabras { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.res-palabras span { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: rgba(244, 234, 247, .08); }
+.res-vacio { color: var(--texto-suave); padding: 16px 4px; }
+.res-acciones { margin-top: 14px; flex-wrap: wrap; gap: 8px; }
+.res-terminar { border-color: #FF8FB0 !important; color: #FFB3C8 !important; }
+#panelResultados { z-index: 39; }

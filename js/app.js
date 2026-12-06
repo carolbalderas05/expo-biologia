@@ -268,6 +268,7 @@
           bingo.sellada = Date.now();
           bingo.tachadas = [];
           guardar("expo_bingo", bingo);
+          avisar({ k: "bingo", n: leer("expo_nombre"), palabras: bingo.palabras, s: bingo.sellada });
           render();
         }
       ));
@@ -1068,7 +1069,7 @@
       /* ---------- Expositor: podio en vivo ---------- */
       if (expositor) {
         const box = $("#podio");
-        let desde = leer("expo_podio_desde") || 0, lista = new Map();
+        let desde = leer("expo_desde") || 0, lista = new Map();
         const pintarPodio = () => {
           const todos = [...lista.values()].filter((r) => r.t >= desde);
           const perfectos = todos.filter((r) => r.p === Q.length).sort((a, b) => a.t - b.t);
@@ -1086,7 +1087,7 @@
             <p class="podio-estado" id="podioEstado"></p>
             <button class="btn btn-sec btn-chico" id="podioReset">Reiniciar podio</button>`;
           $("#podioReset").addEventListener("click", () => abrirModal("¿Reiniciar el podio?", "Se ignoran los resultados anteriores a este momento. Úsalo antes de empezar la expo de verdad.", "Reiniciar", () => {
-            desde = Date.now(); guardar("expo_podio_desde", desde); pintarPodio();
+            desde = Date.now(); guardar("expo_desde", desde); pintarPodio();
           }));
         };
         pintarPodio();
@@ -1352,7 +1353,10 @@
       bingo.tachadas = bingo.tachadas.includes(i) ? bingo.tachadas.filter((x) => x !== i) : [...bingo.tachadas, i];
       c.setAttribute("aria-pressed", bingo.tachadas.includes(i));
       const completo = bingo.tachadas.length === bingo.palabras.length;
-      if (completo && !bingo.completada) bingo.completada = Date.now();
+      if (completo && !bingo.completada) {
+        bingo.completada = Date.now();
+        avisar({ k: "bingoFin", n: leer("expo_nombre"), palabras: bingo.palabras, s: bingo.sellada, c: bingo.completada });
+      }
       if (!completo) bingo.completada = null;
       guardar("expo_bingo", bingo);
       pintarBotonBingo();
@@ -1390,6 +1394,109 @@
     m.hidden = false;
     $("#mNo").addEventListener("click", () => { m.hidden = true; });
     $("#mSi").addEventListener("click", () => { m.hidden = true; alConfirmar(); });
+  }
+
+  /* ---------- Avisos en vivo (alumnos → expositor) ----------
+     Usa el mismo canal que el reto final (contenido.js → reto.canal). */
+  const ESTRETO = EST.find((x) => x.reto);
+  const CANAL = ESTRETO ? "https://ntfy.sh/" + encodeURIComponent(ESTRETO.reto.canal) : "";
+  const idDispositivo = () => {
+    let id = leer("expo_id");
+    if (!id) { id = Math.random().toString(36).slice(2, 10); guardar("expo_id", id); }
+    return id;
+  };
+  function avisar(datos) {
+    if (!CANAL) return;
+    try { fetch(CANAL, { method: "POST", body: JSON.stringify({ ...datos, id: idDispositivo() }) }).catch(() => {}); } catch (err) {}
+  }
+  function escuchar(alRecibir) {
+    if (!CANAL || !window.EventSource) return null;
+    try {
+      const fuente = new EventSource(CANAL + "/sse?since=all");
+      fuente.onmessage = (ev) => { try { alRecibir(JSON.parse(JSON.parse(ev.data).message)); } catch (err) {} };
+      return fuente;
+    } catch (err) { return null; }
+  }
+
+  // Alumno: si el expositor termina la expo, se borra todo y regresa a la portada
+  if (!expositor) {
+    escuchar((m) => {
+      if (!m || m.k !== "reset" || m.rid === leer("expo_reset_hecho")) return;
+      const b = leer("expo_bingo") || {}, r = leer("expo_reto") || {};
+      const inicioAlumno = Math.min(...[b.sellada, r.t, leer("expo_inicio")].filter(Boolean), Infinity);
+      guardar("expo_reset_hecho", m.rid);
+      if (!(m.t > inicioAlumno)) return; // el reinicio es de antes de que esta persona empezara
+      ["expo_bingo", "expo_reto", "expo_nombre", "expo_inicio"].forEach((k) => localStorage.removeItem(k));
+      location.hash = ""; location.reload();
+    });
+    if (!leer("expo_inicio")) guardar("expo_inicio", Date.now());
+  }
+
+  // Expositor: panel de resultados (bingo + reto) y botón para terminar la expo
+  const R_EXPO = { bingo: new Map(), reto: new Map() };
+  let pestanaRes = "bingo";
+  function pintarResultados() {
+    const p = $("#panelResultados"); if (!p || p.hidden) return;
+    const desde = leer("expo_desde") || 0;
+    const bingos = [...R_EXPO.bingo.values()].filter((x) => x.s >= desde)
+      .sort((a, b) => (a.c || Infinity) - (b.c || Infinity) || a.s - b.s);
+    const retos = [...R_EXPO.reto.values()].filter((x) => x.t >= desde)
+      .sort((a, b) => b.p - a.p || a.t - b.t);
+    const nTotal = ESTRETO ? ESTRETO.reto.preguntas.length : 5;
+    const lista = pestanaRes === "bingo"
+      ? (bingos.length ? bingos.map((x, i) => `
+          <li class="res-fila ${x.c ? "completo" : ""}">
+            <div class="res-cab"><b>${x.c ? ["🥇", "🥈", "🥉"][i] || "✓" : "·"} ${esc(x.n || "Sin nombre")}</b>
+              <span>Selló ${esc(hora(x.s))}${x.c ? ` · <em>Completó ${esc(hora(x.c))}</em>` : " · en juego"}</span></div>
+            <div class="res-palabras">${(x.palabras || []).map((w) => `<span>${esc(w)}</span>`).join("")}</div>
+          </li>`).join("") : `<li class="res-vacio">Todavía nadie sella su lista.</li>`)
+      : (retos.length ? retos.map((x) => `
+          <li class="res-fila ${x.p === nTotal ? "completo" : ""}">
+            <div class="res-cab"><b>${esc(x.n || "Sin nombre")}</b><span>${x.p}/${nTotal} · ${esc(hora(x.t))}</span></div>
+          </li>`).join("") : `<li class="res-vacio">Todavía nadie termina el reto.</li>`);
+    p.innerHTML = `
+      <div class="hoja hoja-res" role="dialog" aria-modal="true" aria-labelledby="tRes">
+        <h3 id="tRes">Resultados</h3>
+        <div class="tabs" style="margin:6px 0 12px">
+          <button class="chip" data-res="bingo" aria-pressed="${pestanaRes === "bingo"}">Bingo (${bingos.length})</button>
+          <button class="chip" data-res="reto" aria-pressed="${pestanaRes === "reto"}">Reto final (${retos.length})</button>
+        </div>
+        <ul class="res-lista">${lista}</ul>
+        <div class="fila-btns res-acciones">
+          <button class="btn btn-sec btn-chico" id="resLimpiar">Limpiar pruebas</button>
+          <button class="btn btn-sec btn-chico res-terminar" id="resTerminar">Terminar expo y reiniciar a todos</button>
+          <button class="btn" id="resCerrar">Cerrar</button>
+        </div>
+      </div>`;
+    $$("[data-res]", p).forEach((b) => b.addEventListener("click", () => { pestanaRes = b.dataset.res; pintarResultados(); }));
+    $("#resCerrar").addEventListener("click", () => { p.hidden = true; });
+    $("#resLimpiar").addEventListener("click", () => abrirModal("¿Limpiar las pruebas?", "Se ocultan los resultados anteriores a este momento (bingo, reto y podio). Úsalo justo antes de empezar la expo.", "Limpiar", () => {
+      guardar("expo_desde", Date.now()); pintarResultados(); render();
+    }));
+    $("#resTerminar").addEventListener("click", () => abrirModal("¿Terminar la expo?", "A todos los alumnos se les borra su bingo, su nombre y su reto, y su página regresa al inicio. No se puede deshacer.", "Terminar", () => {
+      avisar({ k: "reset", t: Date.now(), rid: Math.random().toString(36).slice(2, 10) });
+      guardar("expo_desde", Date.now()); pintarResultados(); render();
+    }));
+  }
+  if (expositor) {
+    const btn = document.createElement("button");
+    btn.className = "chip-modo"; btn.id = "btnResultados"; btn.textContent = "Resultados";
+    $("#btnNotas").before(btn);
+    const panel = document.createElement("div");
+    panel.className = "panel-bingo"; panel.id = "panelResultados"; panel.hidden = true;
+    document.body.appendChild(panel);
+    btn.addEventListener("click", () => { panel.hidden = false; pintarResultados(); });
+    panel.addEventListener("click", (ev) => { if (ev.target === panel) panel.hidden = true; });
+    escuchar((m) => {
+      if (!m || !m.id) return;
+      if (m.k === "bingo" || m.k === "bingoFin") {
+        const prev = R_EXPO.bingo.get(m.id) || {};
+        R_EXPO.bingo.set(m.id, { ...prev, n: m.n || prev.n, palabras: m.palabras || prev.palabras, s: +m.s || prev.s, c: m.c ? +m.c : prev.c });
+      } else if (!m.k && m.p !== undefined && !R_EXPO.reto.has(m.id)) {
+        R_EXPO.reto.set(m.id, { n: m.n, p: +m.p, t: +m.t });
+      }
+      pintarResultados();
+    });
   }
 
   /* ---------- Eventos generales ---------- */
